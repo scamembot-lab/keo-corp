@@ -1,17 +1,33 @@
 import "./main.css";
 import Chat from "./chat";
 
-import scammerBackgroundImgSource from "./img/scammer.png";
+import backOfficeImgSource from "./img/back_office.png";
+import officeImgSource from "./img/office.png";
+import frontDeskImgSource from "./img/front_desk.png";
 import papersImgSource from "./img/scammed_papers.png";
 
 // a default array of twitch channels to join
-// let channels = ["dissability_", "TenzinNiznet", "strayyzz", "quin69"];
-// let channelIds = [192483302, 108586685, 194847251, 56649026];
-let channels = ["gregkeo"];
-let channelIds = [48836434];
+let channels = [
+  "dissability_",
+  "TenzinNiznet",
+  "strayyzz",
+  "quin69",
+  "sennyk4",
+  "koddder",
+  "erobb221",
+];
+let channelIds = [
+  192483302, 108586685, 194847251, 56649026, 146110596, 52797542, 96858382,
+];
+// let channels = ["gregkeo"];
+// let channelIds = [48836434];
 
-const scammerImg = new Image();
-scammerImg.src = scammerBackgroundImgSource;
+const backOfficeImg = new Image();
+backOfficeImg.src = backOfficeImgSource;
+const officeImg = new Image();
+officeImg.src = officeImgSource;
+const frontDeskImg = new Image();
+frontDeskImg.src = frontDeskImgSource;
 
 const papersImg = new Image();
 papersImg.src = papersImgSource;
@@ -63,39 +79,85 @@ function draw() {
   lastFrame = performance.now();
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(scammerImg, 0, 0);
 
+  // Draw the sky:
+  ctx.drawImage(backOfficeImg, 0, 0, canvas.width, canvas.height);
+
+  // Update the position of each element:
   for (let index = emoteArray.length - 1; index >= 0; index--) {
     const element = emoteArray[index];
-    // element.position.y += delta * 2;
-    // if (element.timestamp + element.lifespan < Date.now()) {
-    //   emoteArray.splice(index, 1);
-    //   // scene.remove(element);
-    // } else {
-    // console.log(element);
-    // console.log(element.velocity);
-    element.x += delta * element.velocity;
-    if (element.x > 1200) {
-      emoteArray.splice(index, 1);
-      scammedPoints++;
+    const speed = delta * element.velocity;
+
+    if (!element.isOnAir) {
+      element.x += delta * element.velocity;
+      if (element.x > canvas.width * 0.65) {
+        emoteArray.splice(index, 1);
+        scammedPoints++;
+      }
+    } else {
+      let dx = element.initialX - canvas.width;
+      let dy = element.initialY - element.targetY;
+      let dist = Math.hypot(dx, dy);
+      if (element.isOnAir) {
+        element.x += Math.abs((dx / dist) * speed);
+        element.y += (dy / dist) * speed;
+        if (element.y >= element.targetY) {
+          emoteArray.splice(index, 1);
+        }
+      }
     }
-    //   if (element.children.length > 1) {
-    //     element.children.forEach((child) => {
-    //       const time = (Date.now() + element.timestamp) / 500;
-    //       child.position.x =
-    //         Math.sin(time + Math.PI * 0.5 * child.position.y) * 0.5;
-    //       child.rotation.z =
-    //         Math.sin(time + Math.PI * 0.5 * child.position.y + Math.PI * -0.5) *
-    //           0.5 -
-    //         Math.PI * 0.5;
-    //     });
-    //   }
-    // }
   }
 
+  // Flying emotes:
+  ctx.filter = "brightness(1.3) saturate(0.4) hue-rotate(180deg)";
   for (let o = emoteArray.length - 1; o >= 0; o--) {
     const emoteGroup = emoteArray[o];
+    if (!emoteGroup.isOnAir) {
+      continue;
+    }
+    // Keep track of where we should be drawing the next emote per message
+    let xOffset = 0;
+    for (let i = 0; i < emoteGroup.emotes.length; i++) {
+      const emote = emoteGroup.emotes[i];
 
+      // if (emote.image) {
+      //   emote.ctx.filter = "brightness(1.25) contrast(0.85) saturate(0.8)";
+      //   emote.ctx.drawImage(
+      //     emote.image,
+      //     0,
+      //     0,
+      //     emote.image.width * emote.ratio * emote.sizeRatio,
+      //     emote.image.height * emote.ratio * emote.sizeRatio
+      //   );
+      //   emote.ctx.filter = "none";
+      //   emote.ctx.globalCompositeOperation = "lighten";
+      //   emote.ctx.fillStyle = "rgba(200, 220, 255, 0.35)";
+      //   emote.ctx.fillRect(
+      //     0,
+      //     0,
+      //     emote.image.width * emote.ratio * emote.sizeRatio,
+      //     emote.image.height * emote.ratio * emote.sizeRatio
+      //   );
+      //   emote.ctx.filter = "none";
+      //   emote.ctx.globalCompositeOperation = "source-over";
+      // }
+
+      ctx.drawImage(emote.canvas, xOffset + emoteGroup.x, emoteGroup.y);
+      xOffset = emote.canvas.width;
+    }
+  }
+
+  // Draw Greg and the office:
+  ctx.filter = "none";
+  ctx.drawImage(officeImg, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(frontDeskImg, 0, 0, canvas.width, canvas.height);
+
+  // Emotes that show over the desk:
+  for (let o = emoteArray.length - 1; o >= 0; o--) {
+    const emoteGroup = emoteArray[o];
+    if (emoteGroup.isOnAir) {
+      continue;
+    }
     // Keep track of where we should be drawing the next emote per message
     let xOffset = 0;
 
@@ -104,39 +166,52 @@ function draw() {
       ctx.drawImage(emote.canvas, xOffset + emoteGroup.x, emoteGroup.y);
       xOffset = emote.canvas.width;
     }
-
-    // Delete a group after 10 seconds
-    // if (emoteGroup.spawn < Date.now() - 10000) {
-    //   emoteArray.splice(o, 1);
-    // }
   }
 
-  ctx.drawImage(papersImg, 1220, 510);
+  ctx.drawImage(papersImg, canvas.width * 0.63, canvas.height * 0.48);
 
   ctx.font = "100px sans-serif";
   ctx.fillStyle = "#d3d3d3ff";
   ctx.textAlign = "center";
-  ctx.fillText(scammedPoints, 1215, 180);
+  ctx.fillText(scammedPoints, canvas.width * 0.635, canvas.height * 0.17);
 }
 
 // add a callback function for when a new message with emotes is sent
-const emoteArray = [];
+let emoteArray = [];
+const RANDOM_Y = canvas.height * 0.03;
+const FLYING_CHANCE = 0.12;
+
 ChatInstance.on("emotes", (emotes) => {
   //prevent lag caused by emote buildup when you tab out from the page for a while
   if (performance.now() - lastFrame > 1000) return;
-  //   console.log(emotes);
-  emoteArray.push({
-    emotes,
-    x: 20,
-    y: canvas.height * 0.6 + Math.random() * 30,
-    velocity: getRandomArbitrary(70, 220),
-    // x: Math.floor(Math.random() * canvas.width),
-    // y: Math.floor(Math.random() * canvas.height),
-    spawn: Date.now(),
-  });
+  // TODO: Remove the concept of emote group
+  emoteArray = [
+    ...emoteArray,
+    ...emotes.map((e) => {
+      const isOnAir = Math.random() < FLYING_CHANCE;
+      let y = canvas.height * 0.55 + getRandom(RANDOM_Y * -1, RANDOM_Y);
+      if (isOnAir) {
+        y = getRandom(canvas.height * 0.1, canvas.height * 0.4);
+      }
+
+      return {
+        emotes: [e],
+        initialX: -10,
+        initialY: y,
+        x: -10,
+        y,
+        velocity: getRandom(100, 260),
+        spawn: Date.now(),
+        isOnAir,
+        targetY: isOnAir
+          ? getRandom(canvas.height * 0.3, canvas.height * 0.8)
+          : null,
+      };
+    }),
+  ];
 });
 
-function getRandomArbitrary(min, max) {
+function getRandom(min, max) {
   return Math.random() * (max - min) + min;
 }
 

@@ -97,7 +97,6 @@ export default class Emote {
     this.image = new Image();
     this.image.crossOrigin = "anonymous";
     this.image.addEventListener("load", this.imageFallbackListener.bind(this));
-
     this.image.src = this.url;
   }
   imageFallbackListener() {
