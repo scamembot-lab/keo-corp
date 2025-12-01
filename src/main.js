@@ -7,20 +7,20 @@ import frontDeskImgSource from "./img/front_desk.png";
 import papersImgSource from "./img/scammed_papers.png";
 
 // a default array of twitch channels to join
-let channels = [
-  "dissability_",
-  "TenzinNiznet",
-  "strayyzz",
-  "quin69",
-  "sennyk4",
-  "koddder",
-  "erobb221",
-];
-let channelIds = [
-  192483302, 108586685, 194847251, 56649026, 146110596, 52797542, 96858382,
-];
-// let channels = ["gregkeo"];
-// let channelIds = [48836434];
+// let channels = [
+//   "dissability_",
+//   "TenzinNiznet",
+//   "strayyzz",
+//   "quin69",
+//   "sennyk4",
+//   "koddder",
+//   "erobb221",
+// ];
+// let channelIds = [
+//   192483302, 108586685, 194847251, 56649026, 146110596, 52797542, 96858382,
+// ];
+let channels = ["gregkeo"];
+let channelIds = [48836434];
 
 const backOfficeImg = new Image();
 backOfficeImg.src = backOfficeImgSource;
